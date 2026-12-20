@@ -51,6 +51,7 @@ class Report:
     crashed: bool
     user: str | None
     trace_lines: list[str]
+    extra_fields: dict[str, str] = field(default_factory=dict)  # header fields outside the spec
 
     @property
     def trace(self) -> str:
@@ -209,6 +210,7 @@ def parse_block(block: _RawBlock) -> Report | InvalidReport:
         crashed=crashed_raw == "yes",
         user=fields.get("user") or None,
         trace_lines=body,
+        extra_fields={k: v for k, v in fields.items() if k not in KNOWN_FIELDS},
     )
 
 

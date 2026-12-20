@@ -19,7 +19,38 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from crashcat import signature as signature_module  # noqa: E402
 from crashcat.evaluation import score  # noqa: E402
+from crashcat.normalize import matching_template, normalize_frame  # noqa: E402
 from crashcat.parser import Report, parse_file  # noqa: E402
+from crashcat.trace import parse_trace  # noqa: E402
+
+
+def _full_trace(report: Report) -> str:
+    trace = parse_trace(report.trace_lines)
+    return trace.root.type + "|" + ">".join(normalize_frame(f).symbol for s in trace.chain for f in s.frames)
+
+
+def _methods(n: int):
+    return lambda r: (lambda sig: sig.root_type + "|" + ">".join(sig.frames[:n]))(signature_module.signature_of(r.trace_lines))
+
+
+def _message(report: Report) -> str:
+    root = parse_trace(report.trace_lines).root
+    return root.type + "|" + matching_template(root.message)
+
+
+def _classes_and_message(report: Report) -> str:
+    return signature_module.signature_of(report.trace_lines).key + "|" + _message(report)
+
+
+ALTERNATIVES = {
+    "exact normalised trace (all frames)": _full_trace,
+    "root + top 1 app method": _methods(1),
+    "root + top 4 app methods": _methods(4),
+    "root + top 6 app methods": _methods(6),
+    "root + message template": _message,
+    "root + app classes (6) + message template": _classes_and_message,
+    "root + app classes, first 6 frames (chosen)": lambda r: signature_module.signature_of(r.trace_lines).key,
+}
 
 
 def labelled_reports(path: str) -> list[Report]:
@@ -48,12 +79,18 @@ def main(argv=None) -> int:
     parser.add_argument("labelled_file")
     parser.add_argument("--keys-only", action="store_true", help="score signature keys, not the full pipeline")
     parser.add_argument("--sweep", action="store_true", help="score keys for several frame windows")
+    parser.add_argument("--compare", action="store_true", help="score alternative grouping strategies")
     parser.add_argument("--details", action="store_true", help="list split and merged labels")
     args = parser.parse_args(argv)
 
     reports = labelled_reports(args.labelled_file)
     labels = [r.extra_fields["issue_id"] for r in reports]
     print(f"{len(reports)} labelled reports, {len(set(labels))} issues")
+
+    if args.compare:
+        for name, key_of in ALTERNATIVES.items():
+            print(f"{name:45s} {score([key_of(r) for r in reports], labels).summary()}")
+        return 0
 
     if args.sweep:
         default = signature_module.FRAME_WINDOW

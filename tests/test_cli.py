@@ -62,6 +62,9 @@ class CliTest(CliTestCase):
         self.assertIn("ISSUE-0002", out)
         self.assertNotIn("ISSUE-0001", out)
 
+        code, out, _ = self.run_cli("issues", "--status", "back")
+        self.assertIn("No issues with status 'back' after file #2", out)
+
         code, out, _ = self.run_cli("files")
         self.assertIn("w1.txt", out)
         self.assertIn("w2.txt", out)

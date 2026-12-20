@@ -102,6 +102,9 @@ def cmd_issues(engine: Engine, args) -> int:
         }
         _out(json.dumps(payload, indent=2))
         return 0
+    if files and args.status and not views:
+        _out(f"No issues with status '{args.status}' after file #{files[-1].seq} ({files[-1].name}).")
+        return 0
     _out(render.issue_table(views, files[-1] if files else None, args.limit))
     return 0
 

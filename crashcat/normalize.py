@@ -107,7 +107,7 @@ def display_message(message: str) -> str:
     """Light masking for titles: hide IDs and long numbers, keep codes such as 'HTTP 401'."""
     message = _UUID.sub("<id>", message)
     message = _HEX.sub("<hex>", message)
-    message = _URL.sub(lambda m: m.group(1) + ("?…" if m.group(2) else ""), message)
+    message = _URL.sub(lambda m: m.group(1) + ("?..." if m.group(2) else ""), message)
     message = _LONG_NUMBER.sub("<n>", message)
     return message.strip()
 

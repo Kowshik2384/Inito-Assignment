@@ -147,7 +147,7 @@ class NormalizeTest(unittest.TestCase):
     def test_display_message_keeps_codes_and_hides_ids(self):
         self.assertEqual(
             display_message("HTTP 401 for GET https://api.example.com/v2/me?token=abc"),
-            "HTTP 401 for GET https://api.example.com/v2/me?…",
+            "HTTP 401 for GET https://api.example.com/v2/me?...",
         )
         self.assertEqual(display_message("Draft 09a9025e-6c10-2eb0-8758-9da865c6beb5 already committed"),
                          "Draft <id> already committed")

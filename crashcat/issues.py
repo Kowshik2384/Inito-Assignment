@@ -198,3 +198,11 @@ def issue_reports(store: Store, issue_id: int, limit: int | None = None, offset:
         (issue_id, -1 if limit is None else limit, offset),
     ).fetchall()
     return total, [ReportRow(r[0], r[1], r[2], r[3], r[4], bool(r[5]), r[6]) for r in rows]
+
+
+def get_report(store: Store, report_id: str) -> ReportRow | None:
+    row = store.conn.execute(
+        "SELECT report_id, time, release, user, device, crashed, file_seq FROM reports WHERE report_id = ?",
+        (report_id,),
+    ).fetchone()
+    return ReportRow(row[0], row[1], row[2], row[3], row[4], bool(row[5]), row[6]) if row else None

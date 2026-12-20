@@ -52,7 +52,7 @@ class Signature:
         where = f" in {self.top_frame}" if self.top_frame else ""
         text = f"{short_type(self.root_type)}{where}"
         if self.message:
-            message = self.message if len(self.message) <= width else self.message[: width - 1] + "…"
+            message = self.message if len(self.message) <= width else self.message[: width - 3] + "..."
             text += f": {message}"
         return text
 
